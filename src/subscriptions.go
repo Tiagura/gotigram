@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -21,9 +22,18 @@ func (a *App) LoadSubscriptions(path string) error {
 		return fmt.Errorf("read subscriptions file %s: %w", path, err)
 	}
 
+	if len(bytes.TrimSpace(data)) == 0 {
+		log.Printf("Subscriptions file %s is empty; starting with no subscriptions", path)
+		return nil
+	}
+
 	var subs []Subscription
 	if err := json.Unmarshal(data, &subs); err != nil {
 		return fmt.Errorf("parse subscriptions JSON from %s: %w", path, err)
+	}
+	if len(subs) == 0 {
+		log.Printf("Loaded 0 subscriptions from %s", path)
+		return nil
 	}
 
 	// Fetch current Gotify applications
