@@ -15,6 +15,7 @@ Gotigram is a standalone Telegram bot that bridges your [Gotify](https://gotify.
 - [Environment Variables](#environment-variables)
   - [Required Environment Variables](#required-environment-variables)
   - [Optional Environment Variables](#optional-environment-variables)
+  - [Forwarding Without Telegram Polling](#forwarding-without-telegram-polling)
 - [Subscriptions Configuration File](#subscriptions-configuration-file)
   - [Enabling the Config File](#enabling-the-config-file)
   - [JSON File Format](#json-file-format)
@@ -56,12 +57,19 @@ To connect Gotigram to these services, you must provide certain configuration va
 
 | Variable              | Description                                                                            |
 |-----------------------|----------------------------------------------------------------------------------------|
+| `TELEGRAM_POLLING_ENABLED` | Defaults to `true`. Set to `false` to disable incoming Telegram commands and continue forwarding Gotify notifications using subscriptions loaded from the JSON file. |
 | `MESSAGE_QUEUE_SIZE`  | Number of messages to be stored in the message queue. Defaults to `100`. Must be greater than `0`. |
 | `MAX_RETRIES`         | Maximum number of retry attempts when sending a message to Telegram fails. Defaults to `3`. Must be greater than `0`. |
 | `PARSE_MODE`          | Controls how Telegram renders message formatting via the Bot API `parse_mode`. Supported values: `Plain`, `Markdown`, `MarkdownV2`, and `HTML`. Defaults to `Markdown` if not set. |
 | `QUEUE_FULL_BEHAVIOR` | Behavior when the message queue is full. Supported values: `drop`, `fifo`. Defaults to `drop` if not set. |
 | `TELEGRAM_TEMPLATE`   | Custom Go `text/template` for Telegram messages. Available variables: `{{.Title}}` and `{{.Message}}`. Defaults to `{{.Title}}\n\n{{.Message}}`. |
 | `SUBSCRIPTIONS_FILE`  | Path to a JSON file containing predefined subscriptions. Defaults to `subscriptions.json`. See [how to use](#subscriptions-configuration-file). |
+
+### Forwarding Without Telegram Polling
+
+Set `TELEGRAM_POLLING_ENABLED=false` to run Gotigram in forwarding-only mode. Gotigram sends notifications using the subscriptions file, and its Telegram commands are unavailable. This works on its own or when another service, such as OpenClaw, receives updates for the same bot.
+
+Changes made with `/subscribe`, `/unsubscribe`, or `/import` are held in memory until saved. Run `/save` before restarting Gotigram with polling disabled, or edit the subscriptions file directly and restart Gotigram to load the changes. To clear all saved subscriptions, write `[]` to the file before restarting.
 
 ## Subscriptions Configuration File
 

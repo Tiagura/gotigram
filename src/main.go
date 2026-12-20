@@ -37,7 +37,12 @@ func main() {
 	wg.Add(1)
 	go func() { defer wg.Done(); app.Gotify.Listen(ctx) }()
 
-	app.Telegram.Start(ctx)
+	if cfg.TelegramPollingEnabled {
+		app.Telegram.Start(ctx)
+	} else {
+		log.Println("Telegram polling disabled")
+		<-ctx.Done()
+	}
 	stop()
 	wg.Wait()
 	log.Println("Shutdown complete")

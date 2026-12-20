@@ -33,34 +33,36 @@ const (
 )
 
 type Config struct {
-	GotifyWSURL       string
-	GotifyRESTURL     string
-	GotifyClientToken string
-	TelegramToken     string
-	TelegramChatID    int64
-	SubscriptionsFile string
-	DefaultParseMode  ParseMode
-	MessageQueueSize  int
-	MaxRetries        int
-	QueueFullBehavior QueueFullBehavior
-	TelegramTemplate  *template.Template
-	HTTPClient        *http.Client
-	RetryMaxBackoff   time.Duration
+	GotifyWSURL            string
+	GotifyRESTURL          string
+	GotifyClientToken      string
+	TelegramToken          string
+	TelegramChatID         int64
+	TelegramPollingEnabled bool
+	SubscriptionsFile      string
+	DefaultParseMode       ParseMode
+	MessageQueueSize       int
+	MaxRetries             int
+	QueueFullBehavior      QueueFullBehavior
+	TelegramTemplate       *template.Template
+	HTTPClient             *http.Client
+	RetryMaxBackoff        time.Duration
 }
 
 func LoadConfig() (*Config, error) {
 	cfg := &Config{
-		GotifyWSURL:       os.Getenv("GOTIFY_WS_URL"),
-		GotifyRESTURL:     os.Getenv("GOTIFY_REST_URL"),
-		GotifyClientToken: os.Getenv("GOTIFY_CLIENT_TOKEN"),
-		TelegramToken:     os.Getenv("TELEGRAM_TOKEN"),
-		SubscriptionsFile: getSubscriptionsFile(),
-		DefaultParseMode:  ParseModeMarkdown,
-		MessageQueueSize:  defaultMessageQueueSize,
-		MaxRetries:        defaultMaxRetries,
-		QueueFullBehavior: defaultQueueFullBehavior,
-		RetryMaxBackoff:   60 * time.Second,
-		HTTPClient:        &http.Client{Timeout: 10 * time.Second},
+		GotifyWSURL:            os.Getenv("GOTIFY_WS_URL"),
+		GotifyRESTURL:          os.Getenv("GOTIFY_REST_URL"),
+		GotifyClientToken:      os.Getenv("GOTIFY_CLIENT_TOKEN"),
+		TelegramToken:          os.Getenv("TELEGRAM_TOKEN"),
+		TelegramPollingEnabled: true,
+		SubscriptionsFile:      getSubscriptionsFile(),
+		DefaultParseMode:       ParseModeMarkdown,
+		MessageQueueSize:       defaultMessageQueueSize,
+		MaxRetries:             defaultMaxRetries,
+		QueueFullBehavior:      defaultQueueFullBehavior,
+		RetryMaxBackoff:        60 * time.Second,
+		HTTPClient:             &http.Client{Timeout: 10 * time.Second},
 	}
 
 	if v := os.Getenv("TELEGRAM_CHAT_ID"); v != "" {
@@ -69,6 +71,13 @@ func LoadConfig() (*Config, error) {
 			return nil, fmt.Errorf("TELEGRAM_CHAT_ID must be an integer: %w", err)
 		}
 		cfg.TelegramChatID = id
+	}
+	if v := os.Getenv("TELEGRAM_POLLING_ENABLED"); v != "" {
+		enabled, err := strconv.ParseBool(v)
+		if err != nil {
+			return nil, fmt.Errorf("TELEGRAM_POLLING_ENABLED must be a boolean: %w", err)
+		}
+		cfg.TelegramPollingEnabled = enabled
 	}
 	if v := os.Getenv("MESSAGE_QUEUE_SIZE"); v != "" {
 		n, err := strconv.Atoi(v)
@@ -181,6 +190,6 @@ func getSubscriptionsFile() string {
 }
 
 func (c *Config) String() string {
-	return fmt.Sprintf("GOTIFY_WS_URL: %s\nGOTIFY_REST_URL: %s\nTELEGRAM_CHAT_ID: %d\nSUBSCRIPTIONS_FILE: %s\nDEFAULT_PARSE_MODE: %s\nMESSAGE_QUEUE_SIZE: %d\nMAX_RETRIES: %d\nQUEUE_FULL_BEHAVIOR: %s\nTELEGRAM_TEMPLATE: %s",
-		c.GotifyWSURL, c.GotifyRESTURL, c.TelegramChatID, c.SubscriptionsFile, c.DefaultParseMode, c.MessageQueueSize, c.MaxRetries, c.QueueFullBehavior, c.TelegramTemplate.Tree.Root.String())
+	return fmt.Sprintf("GOTIFY_WS_URL: %s\nGOTIFY_REST_URL: %s\nTELEGRAM_CHAT_ID: %d\nTELEGRAM_POLLING_ENABLED: %t\nSUBSCRIPTIONS_FILE: %s\nDEFAULT_PARSE_MODE: %s\nMESSAGE_QUEUE_SIZE: %d\nMAX_RETRIES: %d\nQUEUE_FULL_BEHAVIOR: %s\nTELEGRAM_TEMPLATE: %s",
+		c.GotifyWSURL, c.GotifyRESTURL, c.TelegramChatID, c.TelegramPollingEnabled, c.SubscriptionsFile, c.DefaultParseMode, c.MessageQueueSize, c.MaxRetries, c.QueueFullBehavior, c.TelegramTemplate.Tree.Root.String())
 }
